@@ -4,13 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KidVaro.com — Little Toys. Bigger Minds</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#FF7A1A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KidVaro" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-
     html {
   scroll-behavior: smooth;
   font-size: 100%;
@@ -21,7 +26,7 @@
     font-size: 110%;
   }
 }
-    
+
     :root {
       --kv-orange: #FF7A1A;
       --kv-lime: #8BC308;
@@ -2611,6 +2616,41 @@
     bindEvents();
     initHeroCarousel();
     refreshIcons();
+  </script>
+  <button id="installAppBtn" type="button" class="hidden fixed bottom-4 right-4 z-50 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-4 py-2.5 rounded-full shadow-lg">
+    📲 Install KidVaro App
+  </button>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((error) => {
+          console.error('KidVaro service worker registration failed:', error);
+        });
+      });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installAppBtn');
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === 'accepted') installBtn.classList.add('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+    });
   </script>
 </body>
 </html>
