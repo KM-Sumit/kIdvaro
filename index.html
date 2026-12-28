@@ -2617,9 +2617,14 @@
     initHeroCarousel();
     refreshIcons();
   </script>
-  <button id="installAppBtn" type="button" class="hidden fixed bottom-4 right-4 z-50 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-4 py-2.5 rounded-full shadow-lg">
+  <button id="installAppBtn" type="button" class="fixed bottom-4 right-4 z-50 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-4 py-2.5 rounded-full shadow-lg" aria-haspopup="dialog" aria-controls="installHelpDialog">
     📲 Install KidVaro App
   </button>
+  <dialog id="installHelpDialog" class="m-auto w-[min(90vw,24rem)] rounded-2xl border-0 p-6 shadow-2xl backdrop:bg-slate-950/50">
+    <h2 class="font-display text-xl font-bold text-gray-900">Install KidVaro</h2>
+    <p id="installHelpText" class="mt-3 text-sm leading-6 text-gray-700"></p>
+    <button id="closeInstallHelpBtn" type="button" class="mt-5 w-full rounded-xl bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600">Got it</button>
+  </dialog>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -2631,6 +2636,14 @@
 
     let deferredPrompt;
     const installBtn = document.getElementById('installAppBtn');
+    const installHelpDialog = document.getElementById('installHelpDialog');
+    const installHelpText = document.getElementById('installHelpText');
+    const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+      installBtn.classList.add('hidden');
+    }
 
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
@@ -2639,7 +2652,13 @@
     });
 
     installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
+      if (!deferredPrompt) {
+        installHelpText.textContent = isAppleMobile
+          ? 'On your iPhone or iPad, tap the Share button, choose “Add to Home Screen,” then tap “Add.” If this browser does not show that option, open this page in Safari and try again.'
+          : 'Open your browser menu (⋮ or Share) and choose “Install app” or “Add to Home screen.” If you are viewing this page inside another app, open it in Chrome or Safari first.';
+        installHelpDialog.showModal();
+        return;
+      }
 
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
@@ -2650,6 +2669,14 @@
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       installBtn.classList.add('hidden');
+    });
+
+    document.getElementById('closeInstallHelpBtn').addEventListener('click', () => {
+      installHelpDialog.close();
+    });
+
+    installHelpDialog.addEventListener('click', (event) => {
+      if (event.target === installHelpDialog) installHelpDialog.close();
     });
   </script>
 </body>
